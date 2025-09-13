@@ -6,19 +6,18 @@ function TodoApp() {
   // Add Task
   const addTask = () => {
     if (task.trim() === "") return;
-    setTasks([...tasks, task]);
-    setTask(""); // clear input after adding
+    const newTask = { id: Date.now(), text: task }; // use unique id
+    setTasks([...tasks, newTask]);
+    setTask("");
   };
 
   // Delete Task
-  const deleteTask = (index) => {
-    const updatedTasks = tasks.filter((_, i) => i !== index);
-    setTasks(updatedTasks);
+  const deleteTask = (id) => {
+    setTasks(tasks.filter((t) => t.id !== id));
   };
 
   return (
     <div>
-     
       <nav className="navbar navbar-dark bg-dark">
         <div className="container-fluid">
           <a className="navbar-brand" href="/">
@@ -27,11 +26,9 @@ function TodoApp() {
         </div>
       </nav>
 
-   
       <div className="container mt-4">
         <h3 className="mb-3">Todo List</h3>
 
-      
         <div className="input-group mb-3">
           <input
             type="text"
@@ -39,32 +36,36 @@ function TodoApp() {
             placeholder="Enter a task..."
             value={task}
             onChange={(e) => setTask(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && addTask()}
           />
           <button className="btn btn-primary" onClick={addTask}>
             Add Task
           </button>
         </div>
 
-        
         <ul className="list-group">
-          {tasks.map((t, index) => (
-            <li
-              key={index}
-              className="list-group-item d-flex justify-content-between align-items-center"
-            >
-              {t}
-              <button
-                className="btn btn-danger btn-sm"
-                onClick={() => deleteTask(index)}
+          {tasks.length === 0 ? (
+            <li className="list-group-item text-muted">No tasks yet</li>
+          ) : (
+            tasks.map((t) => (
+              <li
+                key={t.id}
+                className="list-group-item d-flex justify-content-between align-items-center"
               >
-                Delete
-              </button>
-            </li>
-          ))}
+                {t.text}
+                <button
+                  className="btn btn-danger btn-sm"
+                  onClick={() => deleteTask(t.id)}
+                >
+                  Delete
+                </button>
+              </li>
+            ))
+          )}
         </ul>
       </div>
     </div>
   );
 }
 
-export default TodoApp;
+export default TodoApp
